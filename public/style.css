@@ -1,0 +1,172 @@
+img {
+    height: 400px;
+    width: 400px;
+}
+
+html, body {
+  height:100%;
+  margin:0;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+body {
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+
+.container {
+  flex:1;
+}
+
+/* body {
+    background-color:pink;
+} */
+
+/* Sticky top navbar background and layout */
+.navbar {
+  height: 5rem;
+  background-color: white !important;
+}
+
+/* Font Awesome Compass / Brand Icon Styling */
+.fa-compass {
+  color: #fe424d;
+  font-size: 2rem;
+}
+
+/* Navbar Link Text Color */
+.nav-link {
+  color: #222222 !important;
+}
+
+/* This code is to style the footer */
+
+.footer {
+  background-color: #ebebeb;
+  height: 8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-top:10px;
+  padding-bottom:10px;
+  /* margin-top:auto; */
+}
+
+.f-info-socials,
+.f-info-links,
+.f-info-brand {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.f-info-socials i {
+  font-size: 1.2rem;
+  margin-right: 1rem;
+}
+
+.f-info-links a {
+  text-decoration: none;
+  color: #222222;
+}
+
+.f-info-links a:hover {
+  text-decoration: underline;
+}
+
+.f-info-links {
+  width: 100%;
+}
+
+.f-info {
+  text-align: center;
+  display: flex;
+  height: 5rem;
+  background-color: #ebebeb;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+
+/* This code is to style the listing cards in /listings */
+
+.listing-card {
+    border: none !important;
+    margin-bottom: 2rem;
+}
+
+.card-img-top {
+    border-radius: 1rem !important;
+    width: 100% !important;
+    object-fit: cover !important;
+}
+
+.card-body {
+    padding: 0 !important;
+}
+
+.card-text {
+    font-weight: 400 !important;
+}
+
+.listing-link {
+    text-decoration: none !important;
+}
+
+.card-img-overlay {
+    opacity: 0;
+}
+
+.card-img-overlay:hover {
+    opacity: 0.2;
+    background-color: white;
+}
+
+/* This styling is for newlisting.ejs */
+.add-btn {
+    background-color: #fe424d !important;
+    /* border: none !important; */
+}
+
+/* This code is to style show page */
+.card {
+  border:none !important;
+}
+/* This is for new listings option in the /listings page */
+#newlisting {
+  opacity:0.8;
+  transition: all 0.2s linear;
+}
+
+#newlisting:hover {
+  opacity:1;
+  font-weight:bolder;
+}
+
+/* This is for all listings in /listings page */
+#alllisting {
+  opacity:0.8;
+  transition: all 0.2s linear;
+}
+
+#alllisting:hover {
+  opacity:1;
+  font-weight:bolder;
+}
+
+/* This is for home option */
+#home {
+  opacity:0.8;
+  transition: all 0.2s linear;
+}
+
+#home:hover {
+  opacity:1;
+  font-weight:bolder;
+}
