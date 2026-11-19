@@ -1,0 +1,40 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row">
+    <h1 class="col-6 offset-3">Sign Up to Wanderlust</h1>
+    <div class="col-6 offset-3">
+        <form method = "POST" action="/users/signup" class="needs-validation" novalidate>
+             <!-- Title -->
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input name="username" placeholder="Enter a valid username" type="text" class="form-control" required>
+                <!-- It is the bootstrap class  -->
+            <div class="invalid-feedback">
+            Please enter a title
+            </div>
+            </div>
+
+             <!-- Title -->
+            <div class="mb-3">
+                <label for="email" class="form-label">Username</label>
+                <input name="email" placeholder="Enter a valid email" type="text" class="form-control" required>
+                <!-- It is the bootstrap class  -->
+            <div class="invalid-feedback">
+            Please enter a email
+            </div>
+            </div>
+
+             <!-- Title -->
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input name="password" placeholder="Enter a strong password" type="text" class="form-control" required>
+                <!-- It is the bootstrap class  -->
+            <div class="invalid-feedback">
+            Please enter a password
+            </div>
+            </div>
+
+            <button class="btn btn-success">Sign Up</button>
+        </form>
+    </div>
+</div>

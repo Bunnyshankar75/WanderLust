@@ -12,9 +12,12 @@ const { joischema, reviewschema } = require("./schema.js");
 const Review = require("./models/reviews.js");
 const listings = require("./routes/listings.js");
 const reviews = require("./routes/reviews.js");
+const users = require("./routes/users.js")
 const session = require("express-session")
 const flash = require("connect-flash");
-
+const User = require("./models/users.js");
+const passport = require("passport");
+const Localstrategy = require("passport-local");
 
 
 
@@ -26,9 +29,6 @@ app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "public")));
 
 
-
-
-
 main().catch(err => console.log(err));
 
 
@@ -37,8 +37,6 @@ async function main() {
     console.log("connection successful");
     // use `await mongoose.connect('mongodb://user:password@127.0.0.1:27017/test');` if your database has auth enabled
 }
-
-
 
 const sessionobj = {
     secret: "mysupersecretstring",
@@ -55,10 +53,28 @@ const sessionobj = {
 app.use(session(sessionobj));
 app.use(flash());
 
+//write the passport authentication code after session because it uses session
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new Localstrategy(User.authenticate()));
+
+passport.serializeUser(User.serializeUser());//This is used to serialize user when session is established
+passport.deserializeUser(User.deserializeUser());//This is to remove the user when session is finished
+
 app.use((req, res, next)=> {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
     next();
+})
+
+app.get("/demouser", async(req, res)=> {
+    let fakeuser = new User({
+        email: "newuser@gmail.com",
+        username: "newuser",
+    });
+
+    let registeruser = await User.register(fakeuser, "helloworld");
+    res.send(registeruser);
 })
 
 app.get("/", (req, res) => {
@@ -81,6 +97,7 @@ app.get("/testlistings", async (req, res) => {
 
 app.use("/listings", listings);
 app.use("/listings/:id/reviews", reviews);
+app.use("/users", users);
 
 app.all("/{*splat}", (req, res, next) => {
     next(new ExpressError(404, "Page Not Found"));
