@@ -67,15 +67,15 @@ app.use((req, res, next)=> {
     next();
 })
 
-app.get("/demouser", async(req, res)=> {
-    let fakeuser = new User({
-        email: "newuser@gmail.com",
-        username: "newuser",
-    });
+// app.get("/demouser", async(req, res)=> {
+//     let fakeuser = new User({
+//         email: "newuser@gmail.com",
+//         username: "newuser",
+//     });
 
-    let registeruser = await User.register(fakeuser, "helloworld");
-    res.send(registeruser);
-})
+//     let registeruser = await User.register(fakeuser, "helloworld");
+//     res.send(registeruser);
+// })
 
 app.get("/", (req, res) => {
     res.send("In the Home Page");
