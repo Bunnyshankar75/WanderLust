@@ -3,8 +3,9 @@
     <div class="row">
     <div class="card col-8 offset-2" >
     <h1 style="margin-top:20px;margin-bottom:10px">The id: <%=listing.id%></h1>
-  <div class="card-body">
+    <div class="card-body">
     <img src="<%=listing.image.url%>" class="card-img" alt="Listing_image">
+    <h4 class="mt-2 mb-0">OwnedBy: <%= listing.owner.username %></h4>
     <h4 class="mt-2 mb-0">Hotel Name: <%=listing.title%></h5>
     <p class="card-text fg-2">Description: <%= listing.description %>
     </br>
@@ -18,6 +19,7 @@
     </p>
     <!-- <small class="fg-3">Last updated 3 mins ago</small> -->
      <div class="row">
+        <% if (currUser && listing.owner.equals(currUser._id)) { %>
         <div class="col d-flex gap-2">
             <form method="get" action="/listings/<%= listing.id %>/edit">
         <button class="btn" style="background-color:red">Edit</button>
@@ -27,10 +29,16 @@
         <button class="btn btn-dark">Delete Listing</button>
      </form>
         </div>
-        
+        <% } %>
      </div>
   </div>
 </div>
+
+<!-- This code is for reviews -->
+
+
+
+
 <div class="col-8 offset-2 mb-3">
     <hr />
     <h4>Leave a Review</h4>
@@ -64,6 +72,7 @@
         <div class="row g-3">
         <% for(let review of listing.review) { %>
         <div class="col-6" style="border: 1px solid black">
+            <h4>Author: <%= review.author ? review.author.username : "Unknown" %></h4>
             <h4>Rating: <%= review.rating %></h4>
             <p>Comment: <%= review.comment %></p>
             <form method="POST" action="/listings/<%=listing.id%>/reviews/<%=review.id%>?_method=DELETE">

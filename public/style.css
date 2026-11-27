@@ -170,3 +170,38 @@ body {
   opacity:1;
   font-weight:bolder;
 }
+
+/* This is for signup option */
+#signup {
+  opacity:0.8;
+  transition: all 0.2s linear;
+}
+
+#signup:hover {
+  opacity:1;
+  font-weight:bolder;
+}
+
+/* This code is for login option */
+
+#login {
+  opacity:0.8;
+  transition: all 0.2s linear;
+}
+
+#login:hover {
+  opacity:1;
+  font-weight:bolder;
+}
+
+/* This code is for logout option */
+
+#logout {
+  opacity:0.8;
+  transition: all 0.2s linear;
+}
+
+#logout:hover {
+  opacity:1;
+  font-weight:bolder;
+}

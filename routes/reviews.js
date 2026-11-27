@@ -5,6 +5,7 @@ const wrapAsync = require("../utils/wrapasync.js");
 const ExpressError = require("../utils/ExpressError.js");
 const {joischema, reviewschema} = require("../schema.js");
 const Review = require("../models/reviews.js");
+const {loggedIn, isReviewAuthor} = require("../middleware.js");
 
 
 let validatereview = (req, res, next) => {
@@ -20,7 +21,7 @@ let validatereview = (req, res, next) => {
 
 
 //This is post request to store reviews in database
-router.post("", validatereview, wrapAsync(async(req, res) => {
+router.post("", validatereview, loggedIn, wrapAsync(async(req, res) => {
 
     console.log("Request body:", req.body);
 
@@ -28,6 +29,8 @@ router.post("", validatereview, wrapAsync(async(req, res) => {
     console.log("Listing found:", listing);
 
     let newReview = new Review(req.body.review);
+
+    newReview.author = req.user._id;
 
     listing.review.push(newReview);
 
@@ -46,7 +49,7 @@ router.post("", validatereview, wrapAsync(async(req, res) => {
 // 2.FIND THE REVIEW IN REVIEW COLLECTION AND DELETE IT 
 // 3.REDIRECT THE USER TO THE SAME PAGE
 
-router.delete("/:reviewid", async(req, res) => {
+router.delete("/:reviewid", isReviewAuthor, async(req, res) => {
     let {id, reviewid} = req.params;
     await Listing.findByIdAndUpdate(id, {
         $pull: {review: reviewid}

@@ -4,6 +4,8 @@ const Listing = require("../models/listings.js");
 const wrapAsync = require("../utils/wrapasync.js");
 const {joischema, reviewschema} = require("../schema.js");
 const ExpressError = require("../utils/ExpressError.js");
+const {loggedIn, isOwner} = require("../middleware.js");
+
 
 let validatelisting = (req, res, next) => {
     let {error} = joischema.validate(req.body);
@@ -25,12 +27,12 @@ router.get("", async(req, res)=> {
 
 //This code is to create new listing
 // CREATE ROUTE
-router.get("/new", (req, res)=> {
+router.get("/new",  loggedIn, (req, res)=> {
     
     res.render("listings/newlisting.ejs");
 })
 
-router.post("/new",validatelisting, wrapAsync(async (req, res, next) => {
+router.post("/new", loggedIn,validatelisting, wrapAsync(async (req, res, next) => {
     
         // throw new Error("Testing error handler");
         // if(!req.body.listing) {
@@ -54,7 +56,8 @@ router.post("/new",validatelisting, wrapAsync(async (req, res, next) => {
             filename: "listingImage",
             url: image ||  'https://images.unsplash.com/photo-1518684079-3c830dcef090?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8ZHViYWl8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=800&q=60'
 
-        }
+        },
+        owner: req.user.id,
     
     })
     await sample.save();
@@ -68,7 +71,14 @@ router.post("/new",validatelisting, wrapAsync(async (req, res, next) => {
 // SHOW ROUTE
 router.get("/:id", async(req, res)=> {
     let {id} = req.params;
-    let listing = await Listing.findById(id).populate("review");
+    let listing = await Listing.findById(id)
+    .populate({
+        path: "review",
+        populate: {
+            path: "author"
+        }
+    })
+    .populate("owner");
     if(!listing) {
         req.flash("error", "The Listing You Requested Does Not Exist");
         res.redirect("/listings");
@@ -79,13 +89,13 @@ router.get("/:id", async(req, res)=> {
 
 //This route is to edit/update the listing
 // EDIT ROUTE
-router.get("/:id/edit", async(req, res)=> {
+router.get("/:id/edit",  loggedIn, isOwner, async(req, res)=> {
     let {id} = req.params;
     let listing = await Listing.findById(id);
     res.render("listings/update.ejs", {listing});
 })
 
-router.put("/:id", async(req, res)=> {
+router.put("/:id", isOwner, async(req, res)=> {
     let {id} = req.params;
     await Listing.findByIdAndUpdate(id, req.body.listing);
     req.flash("success", "Listing Edited Successfully");
@@ -95,7 +105,7 @@ router.put("/:id", async(req, res)=> {
 
 //This code is for Delete route
 // DELETE ROUTE
-router.delete("/:id", async(req, res)=> {
+router.delete("/:id",  loggedIn, isOwner, async(req, res)=> {
     let {id} = req.params;
     await Listing.findByIdAndDelete(id);
     req.flash("success", "Listing Deleted Successfully");
