@@ -29,6 +29,11 @@ const isReviewAuthor = async(req, res, next) => {
     let {id, reviewid} = req.params;
     let review = await Review.findById(reviewid);
 
+    if(!req.user) {
+        req.flash("error", "You are not logged in");
+        return res.redirect(`/listings/${id}`);
+    }
+
     if(!review) {
         req.flash("error", "Review does not exist");
         return res.redirect(`/listings/${id}`);
