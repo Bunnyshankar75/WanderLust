@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -7,6 +6,10 @@ const { joischema } = require("../schema.js");
 const ExpressError = require("../utils/ExpressError.js");
 const { loggedIn, isOwner } = require("../middleware.js");
 const listingcontrollers = require("../controllers/listings.js");
+const multer  = require('multer');
+const { storage } = require("../cloudConfig.js");
+// const upload = multer({ dest: 'uploads/' });
+const upload = multer({storage}); //this is used to tell the multer to store the files in cloudinary
 
 let validatelisting = (req, res, next) => {
     let { error } = joischema.validate(req.body);
@@ -26,7 +29,10 @@ router.route("/")
 // NEW ROUTE
 router.route("/new")
 .get(loggedIn, listingcontrollers.createform)
-.post(loggedIn, validatelisting, wrapAsync(listingcontrollers.createlisting));
+// .post(loggedIn, validatelisting, wrapAsync(listingcontrollers.createlisting));
+.post(upload.single('listing[image]'), (req, res)=> {
+    res.send(req.file);
+})
 
 // SHOW ROUTE
 router.route("/:id")
