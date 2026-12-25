@@ -84,7 +84,7 @@ app.use((req, res, next)=> {
 // })
 
 app.get("/", (req, res) => {
-    res.send("In the Home Page");
+    res.redirect("/listings");
 })
 
 app.get("/testlistings", async (req, res) => {

@@ -1,111 +1,163 @@
+
 <% layout("/layouts/boilerplate.ejs") %>
-<body>
-    <div class="row">
-    <div class="card col-8 offset-2" >
-    <h1 style="margin-top:20px;margin-bottom:10px">The id: <%=listing.id%></h1>
-    <div class="card-body">
-    <img src="<%=listing.image.url%>" class="card-img" alt="Listing_image">
-    <h4 class="mt-2 mb-0">OwnedBy: <%= listing.owner.username %></h4>
-    <h4 class="mt-2 mb-0">Hotel Name: <%=listing.title%></h5>
-    <p class="card-text fg-2">Description: <%= listing.description %>
-    </br>
-    Price: &#8377;<%= listing.price != null
-    ? listing.price.toLocaleString("en-IN")
-    : "Not specified" %>
-    </br>
-    Location: <%= listing.location %>
-    </br>
-    Country: <%= listing.country %>
-    </p>
-    <!-- <small class="fg-3">Last updated 3 mins ago</small> -->
-     <div class="row">
-        <% if (currUser && listing.owner.equals(currUser._id)) { %>
-        <div class="col d-flex gap-2">
-            <form method="get" action="/listings/<%= listing.id %>/edit">
-        <button class="btn" style="background-color:red">Edit</button>
-    </form>
 
-    <form method="post" action="/listings/<%=listing.id%>?_method=DELETE" onsubmit="return confirm('Are You Sure You Want to Delete the Listing');">
-        <button class="btn btn-dark">Delete Listing</button>
-     </form>
+<script>
+    const mapToken = "<%= process.env.MAP_TOKEN %>";
+    const listingCoordinates = <%- JSON.stringify(
+        listing.geometry && listing.geometry.coordinates
+            ? listing.geometry.coordinates
+            : null
+    ) %>;
+
+    console.log("Map token:", mapToken);
+    console.log("Listing coordinates:", listingCoordinates);
+</script>
+
+<div class="row">
+    <div class="card col-8 offset-2">
+        <h1 style="margin-top:20px; margin-bottom:10px">
+            The id: <%= listing.id %>
+        </h1>
+
+        <div class="card-body">
+            <img src="<%= listing.image.url %>" class="card-img" alt="Listing image">
+
+            <h4 class="mt-2 mb-0">
+                Owned By: <%= listing.owner ? listing.owner.username : "Unknown" %>
+            </h4>
+
+            <h4 class="mt-2 mb-0">
+                Hotel Name: <%= listing.title %>
+            </h4>
+
+            <p class="card-text fg-2">
+                Description: <%= listing.description %><br>
+                Price: &#8377;<%= listing.price != null ? listing.price.toLocaleString("en-IN") : "Not specified" %><br>
+                Location: <%= listing.location %><br>
+                Country: <%= listing.country %>
+            </p>
+
+            <% if (currUser && listing.owner && listing.owner._id.equals(currUser._id)) { %>
+                <div class="d-flex gap-2">
+                    <form method="get" action="/listings/<%= listing.id %>/edit">
+                        <button class="btn" style="background-color:red">
+                            Edit
+                        </button>
+                    </form>
+
+                    <form method="post" action="/listings/<%= listing.id %>?_method=DELETE"
+                        onsubmit="return confirm('Are You Sure You Want to Delete the Listing');">
+                        <button class="btn btn-dark">Delete Listing</button>
+                    </form>
+                </div>
+            <% } %>
         </div>
-        <% } %>
-     </div>
-  </div>
-</div>
+    </div>
 
-<!-- This code is for reviews -->
+    <% if (currUser) { %>
+        <div class="col-8 offset-2 mb-3">
+            <hr>
+            <h4>Leave a Review</h4>
 
+            <form action="/listings/<%= listing.id %>/reviews" method="POST"
+                novalidate class="needs-validation">
 
+                <fieldset class="starability-checkmark">
+                    <legend>Give Your Rating:</legend>
 
-<% if(currUser) { %>
-<div class="col-8 offset-2 mb-3">
-    <hr />
-    <h4>Leave a Review</h4>
-    <form action="/listings/<%= listing.id %>/reviews" method="POST" novalidate class="needs-validation">
-        <!-- <div class="mb-3 mt-3">
-            <label for="rating" class="form-label">Rating</label>
-            <input type="range" min="1" max="5" id="rating" name="review[rating]" class="form-range" required/>
-        </div> -->
-        
+                    <input type="radio" id="no-rate" class="input-no-rate"
+                        name="review[rating]" value="0" checked
+                        aria-label="No rating.">
 
-<fieldset class="starability-checkmark">
-  <legend>Give Your Rating:</legend>
-  <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="0" checked aria-label="No rating." />
-  <input type="radio" id="second-rate1" name="review[rating]" value="1" />
-  <label for="second-rate1" title="Terrible">1 star</label>
-  <input type="radio" id="second-rate2" name="review[rating]" value="2" />
-  <label for="second-rate2" title="Not good">2 stars</label>
-  <input type="radio" id="second-rate3" name="review[rating]" value="3" />
-  <label for="second-rate3" title="Average">3 stars</label>
-  <input type="radio" id="second-rate4" name="review[rating]" value="4" />
-  <label for="second-rate4" title="Very good">4 stars</label>
-  <input type="radio" id="second-rate5" name="review[rating]" value="5" />
-  <label for="second-rate5" title="Amazing">5 stars</label>
-</fieldset>
+                    <input type="radio" id="second-rate1"
+                        name="review[rating]" value="1">
+                    <label for="second-rate1" title="Terrible">1 star</label>
 
-        <div class="mb-3 mt-3">
-            <label for="comment" class="form-label">Comments</label>
-            <textarea 
-                name="review[comment]" 
-                id="comment" 
-                cols="30" 
-                rows="5" 
-                class="form-control"
-                required
-            ></textarea>
-            <div class="invalid-feedback">
-                Please add some comments for review
-            </div>
-        </div>
-        <button class="btn btn-outline-dark">Submit</button>
-    </form>
-    <hr />
-</div>
-<% } %>
+                    <input type="radio" id="second-rate2"
+                        name="review[rating]" value="2">
+                    <label for="second-rate2" title="Not good">2 stars</label>
 
+                    <input type="radio" id="second-rate3"
+                        name="review[rating]" value="3">
+                    <label for="second-rate3" title="Average">3 stars</label>
 
-    <!-- This code is for showing all the reviews of the place -->
-     <div class="col-8 offset-2 mb-3">
-     <% if(!currUser) { %>
-     <hr>
-     <% } %>
-        <h2>All Reviews: </h2>
-        <div class="row g-3">
-        <% for(let review of listing.review) { %>
-        <div class="col-6" style="border: 1px solid black">
-            <h4>Author: <%= review.author ? review.author.username : "Unknown" %></h4>
-            <!-- <h4>Rating: <%= review.rating %></h4> -->
-              <h3>Ratings: </h3>
-                <p class="starability-result" data-rating="<%= review.rating %>">
-                </p>
-            <p>Comment: <%= review.comment %></p>
-            <form method="POST" action="/listings/<%=listing.id%>/reviews/<%=review.id%>?_method=DELETE">
-            <button class="btn btn-outline-dark">Delete</button>
+                    <input type="radio" id="second-rate4"
+                        name="review[rating]" value="4">
+                    <label for="second-rate4" title="Very good">4 stars</label>
+
+                    <input type="radio" id="second-rate5"
+                        name="review[rating]" value="5">
+                    <label for="second-rate5" title="Amazing">5 stars</label>
+                </fieldset>
+
+                <div class="mb-3 mt-3">
+                    <label for="comment" class="form-label">Comments</label>
+
+                    <textarea name="review[comment]" id="comment"
+                        cols="30" rows="5" class="form-control" required></textarea>
+
+                    <div class="invalid-feedback">
+                        Please add some comments for review
+                    </div>
+                </div>
+
+                <button class="btn btn-outline-dark">Submit</button>
             </form>
+
+            <hr>
         </div>
+    <% } %>
+
+    <div class="col-8 offset-2 mb-3">
+
+        <% if (!currUser) { %>
+            <hr>
         <% } %>
+
+        <% if (listing.reviews.length > 0) { %>
+            <h2>All Reviews:</h2>
+        <% } %>
+
+        <div class="row g-3">
+            <% for (let review of listing.reviews) { %>
+                <div class="col-6" style="border: 1px solid black">
+
+                    <h4>
+                        Author: <%= review.author ? review.author.username : "Unknown" %>
+                    </h4>
+
+                    <h3>Ratings:</h3>
+
+                    <p class="starability-result"
+                        data-rating="<%= review.rating %>"></p>
+
+                    <p>Comment: <%= review.comment %></p>
+
+                    <% if (currUser && review.author &&
+                        String(review.author._id) === String(currUser._id)) { %>
+
+                        <form method="POST"
+                            action="/listings/<%= listing.id %>/reviews/<%= review.id %>?_method=DELETE">
+
+                            <button class="btn btn-outline-dark">Delete</button>
+                        </form>
+
+                    <% } %>
+                </div>
+            <% } %>
         </div>
+
+        <div class="mapclass col-12 mt-3">
+            <h3>Location:</h3>
+
+            <% if (listing.geometry && listing.geometry.coordinates &&
+    listing.geometry.coordinates.length === 2) { %>
+    <div id="map"></div>
+<% } else { %>
+    <p>Location coordinates are not available for this listing.</p>
+<% } %>
+        </div>
+    </div>
 </div>
-</div>
-</body>
+
+<script src="/js/map.js"></script>

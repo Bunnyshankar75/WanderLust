@@ -29,15 +29,23 @@ router.route("/")
 // NEW ROUTE
 router.route("/new")
 .get(loggedIn, listingcontrollers.createform)
-// .post(loggedIn, validatelisting, wrapAsync(listingcontrollers.createlisting));
-.post(upload.single('listing[image]'), (req, res)=> {
-    res.send(req.file);
-})
+.post(
+    loggedIn,
+    upload.single('listing[image]'),
+    validatelisting,
+    wrapAsync(listingcontrollers.createlisting)
+);
 
 // SHOW ROUTE
 router.route("/:id")
 .get(wrapAsync(listingcontrollers.showform))
-.put(loggedIn, isOwner, wrapAsync(listingcontrollers.editlisting))
+.put(
+    loggedIn,
+    isOwner,
+    upload.single('listing[image]'),
+    validatelisting,
+    wrapAsync(listingcontrollers.editlisting)
+)
 .delete(loggedIn, isOwner, wrapAsync(listingcontrollers.destroylisting));
 
 // EDIT ROUTE
